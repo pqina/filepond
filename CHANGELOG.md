@@ -1,5 +1,17 @@
 # Changelog
 
+## 5.0.3
+
+- Fix issue where detaching and re-attaching the FilePond custom element sometimes caused the root container to not redraw.
+
+## 5.0.2
+
+- Fix legacy dist folder.
+
+## 5.0.1
+
+- Fix legacy dist folder.
+
 ## 5.0.0
 
 - Full rewrite and switch to web component architecture.

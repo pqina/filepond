@@ -66,7 +66,13 @@
     });
 </script>
 
-<div class="root" {@attach measurable({ onmeasure: handleMeasure })}>
+<div
+    class="root"
+    {@attach measurable({
+        onmeasure: handleMeasure,
+        onmeasuresync: handleMeasure,
+    })}
+>
     {#if rootRectSpring.current}
         <ElementPane width={rootRectSpring.current.width} height={rootRectSpring.current.height}
         ></ElementPane>

@@ -57,6 +57,7 @@ export class FilePondFrameElement
             if (width === lastWidth && height === lastHeight) {
                 return;
             }
+
             lastWidth = width;
             lastHeight = height;
 

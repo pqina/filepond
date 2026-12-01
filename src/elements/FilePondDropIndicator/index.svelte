@@ -198,6 +198,7 @@
     bind:this={root}
     {@attach measurable({
         onmeasure: handleMeasure,
+        onmeasuresync: handleMeasure,
     })}
     {@attach dropArea({
         onitemdrag: handleDragItem,
