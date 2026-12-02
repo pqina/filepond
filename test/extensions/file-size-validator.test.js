@@ -59,6 +59,35 @@ describe('FileSizeValidator', () => {
             ];
         }));
 
+    it('should accept lowercase natural file size units', () =>
+        new Promise((done) => {
+            extensionManager.extensions = [
+                [
+                    FileSizeValidator,
+                    {
+                        minSize: '1kb',
+                        maxSize: '4 kB',
+                    },
+                ],
+            ];
+
+            const unsub = entryTree.on('updateEntry', (entry) => {
+                const {
+                    FileSizeValidator: { status },
+                } = entry.extensionState;
+
+                if (status?.type !== 'error') return;
+
+                unsub();
+                expect(status.code).to.equal('VALIDATION_INVALID');
+                done();
+            });
+
+            entryTree.entries = [
+                { src: new File(['#'.repeat(5000)], 'bar.txt', { type: 'text/plain' }) },
+            ];
+        }));
+
     it('should accept files that are just the right size', () =>
         new Promise((done) => {
             const unsub = entryTree.on('updateEntry', (entry) => {

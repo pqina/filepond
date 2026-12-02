@@ -135,14 +135,26 @@ export function naturalFileSizeToBytes(
     // get as float based on locale
     const f = numberToFloat(size, locale);
 
-    // get size unit by removing found size from string
-    const storageUnit = str.replace(size, '').trim();
+    // get size unit by removing found size from string, units are case insensitive
+    const storageUnit = str.replace(size, '').trim().toUpperCase();
+
+    // no unit or `bytes` means bytes, otherwise expect a unit like `KB`, `kB`, `MiB`, or `G`
+    const unit = /^(?:B|BYTES?)?$/.test(storageUnit)
+        ? ['', 'B', '']
+        : /^([KMGTPEZY])(I?)B?$/.exec(storageUnit);
+
+    // unknown unit
+    if (!unit) {
+        throw new Error(`naturalFileSizeToBytes: Invalid natural file size ${str}`);
+    }
+
+    const [, unitPrefix, binaryPrefix] = unit;
 
     // choose base value Mebibyte
-    const baseValue = storageUnit[1] === 'i' ? 1024 : 1000;
+    const baseValue = binaryPrefix ? 1024 : 1000;
 
-    // @ts-ignore get the exponent
-    const exponent = DIGITAL_STORAGE_UNITS[storageUnit[0]];
+    // get the exponent
+    const exponent = DIGITAL_STORAGE_UNITS[unitPrefix as keyof typeof DIGITAL_STORAGE_UNITS];
 
     // now convert to value
     return f * Math.pow(baseValue, exponent);
