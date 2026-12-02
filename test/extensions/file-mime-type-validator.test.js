@@ -89,4 +89,62 @@ describe('FileMimeTypeValidator', () => {
 
             entryTree.entries = [{ src: new File(['a'], 'foo.jpeg', { type: 'image/jpeg' }) }];
         }));
+
+    it('should accept files with special characters in mime type', () =>
+        new Promise((done) => {
+            entryTree = createDefaultEntryTree();
+            extensionManager = createExtensionManager({ entryTree });
+            extensionManager.extensions = [
+                [
+                    FileMimeTypeValidator,
+                    {
+                        accept: ['image/svg+xml'],
+                    },
+                ],
+            ];
+
+            const unsub = entryTree.on('updateEntry', (entry) => {
+                const {
+                    FileMimeTypeValidator: { status },
+                } = entry.extensionState;
+
+                if (!['VALIDATION_COMPLETE', 'VALIDATION_INVALID'].includes(status?.code)) return;
+
+                unsub();
+                expect(status.code).to.equal('VALIDATION_COMPLETE');
+                done();
+            });
+
+            entryTree.entries = [{ src: new File(['a'], 'foo.svg', { type: 'image/svg+xml' }) }];
+        }));
+
+    it('should match dots in mime type literally', () =>
+        new Promise((done) => {
+            entryTree = createDefaultEntryTree();
+            extensionManager = createExtensionManager({ entryTree });
+            extensionManager.extensions = [
+                [
+                    FileMimeTypeValidator,
+                    {
+                        accept: ['application/vnd.ms-excel'],
+                    },
+                ],
+            ];
+
+            const unsub = entryTree.on('updateEntry', (entry) => {
+                const {
+                    FileMimeTypeValidator: { status },
+                } = entry.extensionState;
+
+                if (!['VALIDATION_COMPLETE', 'VALIDATION_INVALID'].includes(status?.code)) return;
+
+                unsub();
+                expect(status.code).to.equal('VALIDATION_INVALID');
+                done();
+            });
+
+            entryTree.entries = [
+                { src: new File(['a'], 'foo.xls', { type: 'application/vnd-ms-excel' }) },
+            ];
+        }));
 });

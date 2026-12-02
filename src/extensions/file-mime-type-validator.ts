@@ -16,6 +16,10 @@ export interface FileMimeTypeValidatorOptions extends ValidatorExtensionOptions 
     format?: (mimeTypes: string[]) => string;
 }
 
+function escapeRegExp(str: string) {
+    return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 export const FileMimeTypeValidator = createValidatorExtension({
     name: 'FileMimeTypeValidator',
     props: {
@@ -61,9 +65,10 @@ export const FileMimeTypeValidator = createValidatorExtension({
             // create regex to test with
             computedMimeTypes = filteredMimeTypes.map((mimeType) => {
                 if (isString(mimeType)) {
+                    // escape special characters so types like `image/svg+xml` match literally
                     return mimeType.includes('*')
-                        ? new RegExp('^' + mimeType.split('*')[0], 'i')
-                        : new RegExp('^' + mimeType + '$', 'i');
+                        ? new RegExp('^' + escapeRegExp(mimeType.split('*')[0]), 'i')
+                        : new RegExp('^' + escapeRegExp(mimeType) + '$', 'i');
                 }
                 return mimeType;
             });
