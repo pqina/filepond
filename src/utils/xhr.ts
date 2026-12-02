@@ -179,11 +179,9 @@ export function getFilenameFromContentDispositionHeader(header: string): string 
 }
 
 export function getResponseHeaderValue(name: string, headers: string): undefined | string {
-    const header = headers
-        .toLowerCase()
-        .split('\n')
-        .find((header) => {
-            return header.includes(name);
-        });
+    const startsWithName = new RegExp('^' + name, 'i');
+    const header = headers.split('\n').find((header) => {
+        return !!header.match(startsWithName);
+    });
     return header ? header.split(':')[1].trim() : undefined;
 }

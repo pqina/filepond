@@ -274,10 +274,12 @@ export const URLLoader = createExtension({
                 // get the blob object
                 const { response: arrayBuffer } = dataRequest;
 
-                const blobType = getResponseHeaderValue(
+                const contentType = getResponseHeaderValue(
                     'content-type',
                     dataRequest.getAllResponseHeaders()
                 );
+
+                const blobType = isString(contentType) ? contentType.toLowerCase() : undefined;
 
                 const blob = new Blob([arrayBuffer], { type: blobType });
 

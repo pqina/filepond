@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.0.4
+
+- Fix issue where FilePond sometimes didn't correctly read content-type response header.
+
 ## 5.0.3
 
 - Fix issue where detaching and re-attaching the FilePond custom element sometimes caused the root container to not redraw.
