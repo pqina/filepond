@@ -9,7 +9,7 @@ A JavaScript library that can upload anything you throw at it, optimizes images 
 
 ## Installing FilePond
 
-Install the `filepond` package by running the following command in our terminal:
+Install the `filepond` package by running the following command in your terminal:
 
 ```
 npm install filepond

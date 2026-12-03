@@ -25,6 +25,7 @@ import { ElementPane } from '../../elements/components/ElementPane/index.js';
 import { Entry } from '../../elements/FilePondEntryList/components/Entry/index.js';
 import { EMPTY_OBJECT, hasOwnProp } from '../../utils/object.js';
 import { SpringElement } from '../../elements/components/SpringElement/index.js';
+import { passthrough } from '../../utils/placeholder.js';
 
 export function getEntryExtensionsAsArray(entry: FilePondEntry): ExtensionState[] {
     if (!entry || !entry.extensionState) {
@@ -92,7 +93,7 @@ export function createDefaultSpringElement(options: Omit<ComponentNode, 'compone
     return {
         ...options,
         component: SpringElement,
-        props: ({ reduceMotion, springOptions }: NodeData) => {
+        props: (_: NodeData, { reduceMotion, springOptions }: NodeData) => {
             return {
                 springOptions,
                 reduceMotion,

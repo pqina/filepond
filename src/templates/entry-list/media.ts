@@ -18,6 +18,7 @@ import { toTime } from '../../utils/date.js';
 import {
     type NodeContext,
     type NodeData,
+    type NodeTree,
     type TemplateNode,
     withNodeTree,
 } from '../../elements/common/nodeTree.js';
@@ -32,6 +33,7 @@ import { ElementPane } from '../../elements/components/ElementPane/index.js';
 import { TimeIndicator } from '../../elements/components/TimeIndicator/index.js';
 import { passthrough } from '../../utils/placeholder.js';
 import { EMPTY_OBJECT } from '../../utils/object.js';
+import { toSpaceSeparatedString } from '../../elements/common/string.js';
 
 type RetainOmit<T, K extends keyof T> = {
     [P in keyof T as P extends K ? never : P]: T[P];
@@ -55,20 +57,23 @@ export type AppendMediaViewOptions = {
 
     /** Enable reset button */
     enableReset?: boolean;
+
+    /** Controls order */
+    justifyControls: 'start' | 'end';
 };
 
 export type AppendEntryImageViewOptions = ImageViewOptions & AppendMediaViewOptions;
 
 export type AppendEntryVideoViewOptions = VideoViewOptions & AppendMediaViewOptions;
 
-export function createEditMediaButton(options?: { action?: string }) {
-    const { action = 'editMedia' } = options ?? {};
+export function createEditMediaButton(options?: { action?: string; part?: string }) {
+    const { action = 'editMedia', part } = options ?? {};
 
     return {
         key: 'button-media-edit',
         component: EntryActivityIndicator,
         props: ({ id, entry }: NodeData, { updateEntryState }: EntryListFunctions) => ({
-            buttonPart: 'media-button',
+            buttonPart: toSpaceSeparatedString('media-button', part),
             states: [
                 {
                     // waiting for transform
@@ -111,11 +116,11 @@ export function createEditMediaButton(options?: { action?: string }) {
     };
 }
 
-export function createResetMediaButton(options?: { action?: string }) {
-    const { action = 'editMedia' } = options ?? {};
+export function createResetMediaButton(options?: { action?: string; part?: string }) {
+    const { action = 'editMedia', part } = options ?? {};
     return createButton('button-media-reset', {
         props: ({ id, entry }: NodeData, { updateEntryState }: EntryListFunctions) => ({
-            part: 'media-button',
+            part: toSpaceSeparatedString('media-button', part),
             disabled:
                 hasExtensionWithStatusCode(entry, [
                     'STORE_QUEUED',
@@ -265,14 +270,15 @@ export function createMediaControlGroup(options?: {
     );
 }
 
-export function createMediaControl(options?: { key?: string }) {
-    const { key } = options || {};
+export function createMediaControl(options?: { key?: string; part?: string }) {
+    const { key, part } = options || {};
     return withNodeTree(
         createDefaultSpringElement({
             key,
             props: {
                 subtag: 'element-stack',
                 class: 'media-control',
+                part: toSpaceSeparatedString('media-control', part),
 
                 // pass visualRect to children
                 beforeRenderChildren: passthrough,
@@ -321,12 +327,14 @@ export function createMediaControls(options?: {
 }
 
 export function createTogglePlaybackButton() {
+    const key = 'toggle-playback';
     return createDefaultSpringElement({
-        key: 'toggle-playback-spring',
+        key: key + '-spring',
         props: {
-            class: 'toggle-playback',
+            class: key,
+            part: 'media-control-' + key,
         },
-        children: createButton('toggle-playback', ({ video }: NodeData) => ({
+        children: createButton(key, ({ video }: NodeData) => ({
             part: 'media-button',
             icon: video?.isPaused ? 'mediaPlay' : 'mediaPause',
         })),
@@ -334,12 +342,14 @@ export function createTogglePlaybackButton() {
 }
 
 export function createToggleAudioButton() {
+    const key = 'toggle-audio';
     return createDefaultSpringElement({
-        key: 'toggle-audio-spring',
+        key: key + '-spring',
         props: {
-            class: 'toggle-audio',
+            class: key,
+            part: 'media-control-' + key,
         },
-        children: createButton('toggle-audio', ({ video }: NodeData) => {
+        children: createButton(key, ({ video }: NodeData) => {
             return {
                 part: 'media-button',
                 icon: video?.isMute ? 'mediaSilent' : video?.isMuted ? 'mediaUnmute' : 'mediaMute',
@@ -350,14 +360,16 @@ export function createToggleAudioButton() {
 }
 
 export function createToggleFullscreenButton() {
+    const key = 'toggle-fullscreen';
     return {
         // only added when fullscreen is supported
         if: {
             test: supportsRequestFullscreen,
             then: createDefaultSpringElement({
-                key: 'toggle-fullscreen-spring',
+                key: key + '-spring',
                 props: {
-                    class: 'toggle-fullscreen',
+                    class: key,
+                    part: 'media-control-' + key,
                 },
                 children: createButton('toggle-fullscreen', {
                     part: 'media-button',
@@ -369,25 +381,29 @@ export function createToggleFullscreenButton() {
 }
 
 export function createMediaScrubber() {
+    const key = 'media-scrubber';
     return createDefaultSpringElement({
-        key: 'media-scrubber-spring',
+        key: key + '-spring',
         props: {
-            class: 'media-scrubber',
+            class: key,
+            part: 'media-control-' + key,
         },
         children: [
             {
-                key: 'media-scrubber',
+                key,
                 component: RangeInput,
                 data: ({ video } = EMPTY_OBJECT) => {
                     return { video };
                 },
-                props: ({ video }: NodeData) => {
+                props: ({ video }: NodeData, { reduceMotion, springOptions }: NodeData) => {
                     return {
-                        part: 'media-scrubber',
+                        part: key,
                         step: video?.framesPerSecond,
                         value: video?.time,
                         min: 0,
                         max: video?.duration,
+                        reduceMotion,
+                        springOptions,
                     };
                 },
             },
@@ -410,13 +426,15 @@ export function createMediaScrubberTitle() {
 }
 
 export function createMediaTimeIndicator() {
+    const key = 'media-time-indicator';
     return createDefaultSpringElement({
-        key: 'media-time-indicator-spring',
+        key: key + '-spring',
         props: {
-            class: 'media-time-indicator',
+            class: key,
+            part: 'media-control-' + key,
         },
         children: {
-            key: 'media-time-indicator',
+            key,
             component: TimeIndicator,
             data: ({ video } = EMPTY_OBJECT) => {
                 return { video };
@@ -433,12 +451,47 @@ export function createMediaTimeIndicator() {
 
 const entryIsImage = createEntryMatcher('image');
 
+function createTransformControls(options?: {
+    enableEdit?: boolean;
+    enableReset?: boolean;
+    justifyControls?: 'start' | 'end';
+}) {
+    const { enableEdit = true, enableReset = true, justifyControls = 'end' } = options ?? {};
+
+    const canTransform = enableEdit || enableReset;
+
+    const transformControls = [
+        enableReset &&
+            createMediaControl({ part: 'media-control-button-reset' }).append(
+                createResetMediaButton({ part: 'media-button-reset' })
+            ),
+        enableEdit &&
+            createMediaControl({ part: 'media-control-button-edit' }).append(
+                createEditMediaButton({ part: 'media-button-edit' })
+            ),
+    ];
+
+    if (justifyControls === 'start') {
+        transformControls.reverse();
+    }
+
+    return canTransform ? whenEntryHasAction('editMedia').append(...transformControls) : false;
+}
+
 export function appendEntryImageView(
     template: TemplateNode[],
     options?: AppendEntryImageViewOptions
 ) {
-    const { enableEdit = true, enableReset = true, ...imageOptions } = options ?? {};
-    const canTransform = enableEdit || enableReset;
+    const {
+        enableEdit = true,
+        enableReset = true,
+        justifyControls = 'end',
+        ...imageOptions
+    } = options ?? {};
+
+    const justifyContent = justifyControls;
+
+    const transformControlsGroup = createTransformControls(options);
 
     withNodeTree(template)
         .find('entry')
@@ -447,12 +500,9 @@ export function appendEntryImageView(
                 return entryIsImage(entry) || hasExtensionWithProp(entry, 'poster');
             }).append(
                 createImageView(imageOptions),
-                canTransform &&
+                transformControlsGroup &&
                     whenEntryHasAction('editMedia').append(
-                        createMediaControls({ justifyContent: 'end' }).append(
-                            enableReset && createMediaControl().append(createResetMediaButton()),
-                            enableEdit && createMediaControl().append(createEditMediaButton())
-                        )
+                        createMediaControls({ justifyContent }).append(transformControlsGroup)
                     )
             )
         );
@@ -464,9 +514,29 @@ export function appendEntryVideoView(
     template: TemplateNode[],
     options?: AppendEntryVideoViewOptions
 ) {
-    const { enableEdit = true, enableReset = true, ...videoOptions } = options ?? {};
+    const {
+        enableEdit = true,
+        enableReset = true,
 
-    const canTransform = enableEdit || enableReset;
+        justifyControls = 'end',
+
+        ...videoOptions
+    } = options ?? {};
+
+    const mediaControlGroup = createMediaControlGroup({ key: 'video-controls' }).append(
+        createTogglePlaybackButton(),
+        createMediaScrubber(),
+        createMediaTimeIndicator(),
+        createToggleAudioButton()
+    );
+
+    const transformControlsGroup = createTransformControls(options);
+
+    const controls: (false | NodeTree)[] =
+        justifyControls === 'end'
+            ? [mediaControlGroup, transformControlsGroup]
+            : [transformControlsGroup, mediaControlGroup];
+
     withNodeTree(template)
         .update('entry', (node: any) => {
             node.routes = {
@@ -480,20 +550,7 @@ export function appendEntryVideoView(
             whenEntryIs('video').append(
                 createVideoView(videoOptions),
                 whenEntryNotHasStatus('error').append(
-                    createMediaControls().append(
-                        createMediaControlGroup({ key: 'video-controls' }).append(
-                            createTogglePlaybackButton(),
-                            createMediaScrubber(),
-                            createMediaTimeIndicator(),
-                            createToggleAudioButton()
-                        ),
-                        canTransform &&
-                            whenEntryHasAction('editMedia').append(
-                                enableReset &&
-                                    createMediaControl().append(createResetMediaButton()),
-                                enableEdit && createMediaControl().append(createEditMediaButton())
-                            )
-                    )
+                    createMediaControls({ justifyContent: justifyControls }).append(...controls)
                 )
             )
         );

@@ -186,14 +186,6 @@ export function createEntryInfo() {
 export function createEntryDataTransferInfo() {
     return createDefaultSpringElement({
         key: 'data-transfer-info',
-        props: {
-            class: 'entry-info',
-            part: 'entry-info data-transfer-info',
-            subtag: 'element-stack',
-            subattrs: {
-                layout: 'col',
-            },
-        },
         // adds { processedFiles, totalFiles } values to dataset
         data: ({ entry }: NodeData = EMPTY_OBJECT) => {
             const status = getExtensionStatusWithCode(entry, 'LOAD_BUSY');
@@ -201,6 +193,14 @@ export function createEntryDataTransferInfo() {
                 processedFiles: status?.values?.processed,
                 totalFiles: status?.values?.total,
             };
+        },
+        props: {
+            class: 'entry-info',
+            part: 'entry-info data-transfer-info',
+            subtag: 'element-stack',
+            subattrs: {
+                layout: 'col',
+            },
         },
         children: [
             {

@@ -251,15 +251,20 @@ file-pond-entry-list {
         color: #fff;
         margin: 0.6125em;
 
-        /* style for buttons in this component */
-        --btn-size: 1.25em;
-        --btn-icon-stroke: 2.5;
-        --btn-icon-size: 0.75em;
-
         /* panel style in this component */
         --panel-border-radius: calc(var(--entry-border-radius) - 0.3125em);
         --panel-background-color: rgb(0 0 0 / 0.35);
         --panel-backdrop-filter: var(--default-backdrop-filter);
+
+        /* style for buttons in this component */
+        --btn-size: 1.25em;
+        --btn-icon-stroke: 2.5;
+        --btn-icon-size: 0.75em;
+        --btn-border-radius: var(--panel-border-radius);
+    }
+
+    &::part(media-control) {
+        --panel-border-radius: var(--btn-border-radius);
     }
 
     &::part(entry-button) {
@@ -289,14 +294,14 @@ file-pond-entry-list {
     }
 
     &::part(media-button) {
-        --btn-border-radius: var(--panel-border-radius);
+        /*--btn-border-radius: var(--panel-border-radius);*/
         transition:
             box-shadow var(--_150ms, 0) ease-in-out,
             background-color var(--_150ms, 0) ease-in-out;
     }
 
     &::part(media-button-pile) {
-        --btn-border-radius: var(--panel-border-radius);
+        /*--btn-border-radius: var(--panel-border-radius);*/
     }
 
     &::part(media-button):not(:disabled):hover {

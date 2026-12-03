@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.0.5
+
+- Fix issue with mime type validator extension not correctly handling special characters in mime types.
+- Fix springs created from template not receiving `reduceMotion` and `springOptions` properties.
+
 ## 5.0.4
 
 - Fix issue where FilePond sometimes didn't correctly read content-type response header.

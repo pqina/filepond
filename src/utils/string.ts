@@ -1,3 +1,5 @@
+import { supportsRegExpEscape } from './support.js';
+
 export function transformFirstLetter(str: string, fn: (char: string) => string) {
     return fn(str.charAt(0)) + str.slice(1);
 }
@@ -47,3 +49,20 @@ export function getRuntimeDefaultLocale() {
 export function stringMatchesAny(str: string, patterns: RegExp[] | readonly never[]) {
     return patterns.find((regex) => regex.test(str));
 }
+
+// we only add the characters that might appear in a mime-type, these chars should be encoded, the . and / are handled as is
+const RegExpEscapeMap: { [char: string]: string } = {
+    '-': 'x2d',
+    ';': 'x3b',
+    '=': 'x3d',
+    ' ': 'x20',
+};
+
+const escapeRegExpStringCheapFallback = (str: string) =>
+    str.replace(/[^a-z0-9]/gi, (char) => {
+        return '\\' + (RegExpEscapeMap[char] || char);
+    });
+
+export const escapeRegExpString = supportsRegExpEscape()
+    ? (str: string) => RegExp.escape(str)
+    : (str: string) => escapeRegExpStringCheapFallback(str);

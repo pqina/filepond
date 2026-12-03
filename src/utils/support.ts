@@ -29,6 +29,9 @@ export const supportsYieldScheduler = createTest(
 /** Tests if this browser supports URL patterns */
 export const supportsURLPattern = createTest(() => 'URLPattern' in window);
 
+/** Tests if this browser supports the static `escape` method on `RegExp` */
+export const supportsRegExpEscape = createTest(() => 'escape' in RegExp);
+
 /** Tests if this browser supports invoker commands */
 export const supportsInvokerCommands = createTest(() => 'CommandEvent' in window);
 

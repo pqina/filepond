@@ -6,29 +6,43 @@ import {
     type ValidatorExtensionValidateFunction,
 } from './common/createValidatorExtension.js';
 import { isBlobOrFile, isFileEntry, isString } from '../utils/test.js';
-import { upperCaseFirstLetter } from '../utils/string.js';
+import { escapeRegExpString, upperCaseFirstLetter } from '../utils/string.js';
+import { arrayRemoveFalsy } from '../utils/array.js';
 
 export interface FileMimeTypeValidatorOptions extends ValidatorExtensionOptions {
     /** An array of accepted file mime types, also accepts the wildcard character for example `['image/*']` */
     accept?: string | (string | RegExp)[];
 
-    /** Formats the mime types for presentation in a validation message. By default will use the uppercased last part of the mime types joined with ',' */
-    format?: (mimeTypes: string[]) => string;
+    /** Formats the mime types for presentation in a validation message. By default will call `formatMimeType` and join the resulting strings with ','. For wildcard mime types it will use the label set to locale fileMainType<type> */
+    format?: (
+        mimeTypes: string[],
+        formatMimeType: (mimeType: string, type: string, subtype: string) => string | undefined
+    ) => string;
+
+    /** Called for individual mime types in the mime types list, receives `mimetype`,  `type`, and `subtype` by default will uppercase the last part of the mime types */
+    formatMimeType?: (mimeType: string, type: string, subtype: string) => string | undefined;
 }
 
 export const FileMimeTypeValidator = createValidatorExtension({
     name: 'FileMimeTypeValidator',
     props: {
         accept: [],
-        format: (mimeTypes: string[]) =>
-            mimeTypes
-                .map((mimeType) => {
-                    const [group, type] = mimeType.split('/');
-                    return type === '*'
-                        ? `fileMainType${upperCaseFirstLetter(group)}`
-                        : type.toUpperCase();
+        format: (
+            mimeTypes: string[],
+            formatMimeType: (mimeType: string, type: string, subtype: string) => string | undefined
+        ) => {
+            return arrayRemoveFalsy(
+                mimeTypes.map((mimeType) => {
+                    const [type, subtype] = mimeType.split('/');
+                    return subtype === '*'
+                        ? `fileMainType${upperCaseFirstLetter(type)}`
+                        : formatMimeType(mimeType, type, subtype);
                 })
-                .join(', '),
+            ).join(', ');
+        },
+        formatMimeType: (mimeType: string, type: string, subtype: string) => {
+            return subtype.toUpperCase();
+        },
     } as FileMimeTypeValidatorOptions,
     factory: ({ props, didSetProps }) => {
         /** Filter out non mimetype values */
@@ -61,16 +75,27 @@ export const FileMimeTypeValidator = createValidatorExtension({
             // create regex to test with
             computedMimeTypes = filteredMimeTypes.map((mimeType) => {
                 if (isString(mimeType)) {
-                    return mimeType.includes('*')
-                        ? new RegExp('^' + mimeType.split('*')[0], 'i')
-                        : new RegExp('^' + mimeType + '$', 'i');
+                    return mimeTypeToRegExp(mimeType);
                 }
                 return mimeType;
             });
         });
 
+        function mimeTypeToRegExp(mimeType: string): RegExp {
+            // Handle wildcard mime types
+            if (mimeType.includes('*')) {
+                // split "type/" from "type/*"
+                const type = mimeType.split('*')[0];
+                // dont' match entire type, only first part
+                return new RegExp('^' + escapeRegExpString(type), 'i');
+            }
+
+            // match entire type
+            return new RegExp('^' + escapeRegExpString(mimeType) + '$', 'i');
+        }
+
         const validateEntry: ValidatorExtensionValidateFunction = (entry) => {
-            const { format } = props;
+            const { format, formatMimeType } = props;
 
             // at this point we know we geta filepondentry with a file
             const { type } = (entry as FilePondFileEntry & { file: File }).file;
@@ -86,7 +111,7 @@ export const FileMimeTypeValidator = createValidatorExtension({
                 : {
                       code: 'VALIDATION_FILE_MIME_TYPE_MISMATCH',
                       values: {
-                          accept: format(filteredMimeTypeLabels),
+                          accept: format(filteredMimeTypeLabels, formatMimeType),
                           count: filteredMimeTypes.length,
                       },
                   };

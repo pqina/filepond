@@ -36,7 +36,7 @@
     import type { SpringElementOptions } from './index.js';
 
     let {
-        reduceMotion = true,
+        reduceMotion = false,
         springOptions = undefined,
 
         id = undefined,

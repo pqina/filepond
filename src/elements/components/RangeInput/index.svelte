@@ -52,7 +52,7 @@
         onhover = noop,
         precision = 2,
         children,
-        reduceMotion = true,
+        reduceMotion = false,
         springOptions,
     }: RangeInputOptions = $props();
 
