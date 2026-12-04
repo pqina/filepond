@@ -14,6 +14,17 @@ body:
           options:
               - label: I have searched the existing issues
                 required: true
+    - type: dropdown
+      id: version
+      attributes:
+          label: Version
+          description: Which major version of FilePond are you running?
+          options:
+              - v5
+              - v4
+          default: 0
+      validations:
+          required: true
     - type: checkboxes
       attributes:
           label: Have you updated FilePond?
