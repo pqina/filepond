@@ -509,10 +509,12 @@
             return;
         }
 
-        const interactionRect = rectPad(
-            untrack(() => dropRootRect ?? currentRect),
-            dragSafetyMargin
-        );
+        // get root rect to use, if none yet, file-pond hasn't yet initialised as is still out of view
+        const rootRect = untrack(() => dropRootRect ?? currentRect);
+        if (!rootRect) {
+            return;
+        }
+        const interactionRect = rectPad(rootRect, dragSafetyMargin);
 
         if (rectContainsPoint(interactionRect, viewPosition)) {
             // we're inside the drop area, if we're running a timer, let's reset it
@@ -592,12 +594,15 @@
             direction,
         } = dragInteraction;
 
+        // if no root rect file-pond is out of view and hasn't yet initialised
+        const rootRect = untrack(() => dropRootRect ?? currentRect);
+        if (!rootRect) {
+            return;
+        }
+
         // test if is drop operation is close enough to FilePond
         if (!element && acceptsDrop && dropPadding < Infinity) {
-            const interactionRect = rectPad(
-                untrack(() => dropRootRect ?? currentRect),
-                dropPadding
-            );
+            const interactionRect = rectPad(rootRect, dropPadding);
             if (!rectContainsPoint(interactionRect, viewPosition)) {
                 dragState = undefined;
                 return;

@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.0.8
+
+- Fix issue where dragging an item over the page caused FilePond to throw when it was out of view and not initialised yet.
+
 ## 5.0.7
 
 - Fix issue where `Status` object was not exported, now exported from the `'filepond/extensions'` module.
